@@ -1,0 +1,250 @@
+# Decentralized AI Model Marketplace
+
+A comprehensive Smart Contract built on Stacks blockchain for managing AI model access, enabling secure model swapping, fee distribution, and decentralized ownership.
+
+##  Overview
+
+The AI Model Marketplace is a decentralized platform where users can:
+- Register and manage AI models
+- Purchase access rights to different models
+- Seamlessly swap between AI models
+- Earn revenue from model usage
+- Manage marketplace funds securely
+
+##  Features
+### Core Functionality
+- **Model Registration**: Register new AI models with custom pricing
+- **Secure Model Swapping**: Switch between AI models with automatic payment processing
+- **Revenue Distribution**: Automatic fee splitting between model owners and platform
+- **Access Management**: Grant and revoke model access permissions
+- **Batch Operations**: Execute multiple model swaps in a single transaction
+
+### Security Features
+- **Input Validation**: All user inputs are validated and sanitized
+- **Emergency Recovery**: Emergency fund recovery when marketplace is suspended
+- **Administrative Controls**: Suspend/resume marketplace operations
+- **Owner-only Operations**: Model owners can update their models exclusively
+
+### Analytics & Tracking
+- **Usage Analytics**: Track model performance and user engagement
+- **Revenue Tracking**: Monitor earnings for both platform and model owners
+- **Transaction History**: Complete audit trail of all operations
+
+##  Contract Structure
+### Constants
+```clarity
+maximum-fee-basis-points: u1000        // 10% maximum platform fee
+minimum-model-cost: u100000            // 0.1 STX minimum cost
+maximum-batch-operations: u10          // Max operations per batch
+platform-fee-basis-points-default: u250 // 2.5% default platform fee
+```
+
+### Data Maps
+- `ai-model-registry`: Store AI model metadata and configuration
+- `user-marketplace-balances`: Track user financial balances
+- `user-active-model-assignments`: Current model assignments for users
+- `user-model-access-permissions`: Access rights and purchase history
+- `model-usage-analytics`: Performance metrics and usage statistics
+
+##  Installation & Deployment
+### Prerequisites
+- [Clarinet](https://docs.hiro.so/stacks/clarinet) installed
+- Stacks wallet for deployment
+- Node.js (for testing)
+
+### Setup
+```bash
+# Clone the repository
+git clone <repository-url>
+cd ai-model-marketplace
+
+# Install dependencies
+npm install
+
+# Check contract syntax
+clarinet check
+
+# Run tests
+clarinet test
+```
+
+### Deployment
+```bash
+# Deploy to testnet
+clarinet deploy --testnet
+
+# Deploy to mainnet
+clarinet deploy --mainnet
+```
+
+##  Usage Guide
+### For Model Owners
+
+#### 1. Register a New AI Model
+```clarity
+(contract-call? .ai-resource-manager register-new-ai-model
+  "GPT-4 Advanced"                    ;; model-name
+  "Advanced reasoning capabilities"    ;; model-description
+  u2000000)                           ;; access-cost (2 STX)
+```
+
+#### 2. Update Existing Model
+```clarity
+(contract-call? .ai-resource-manager update-existing-ai-model
+  u1                                  ;; model-identifier
+  "GPT-4 Pro"                        ;; updated-model-name
+  "Enhanced model description"        ;; updated-model-description
+  u2500000                           ;; updated-access-cost
+  true)                              ;; updated-active-status
+```
+
+### For Users
+#### 1. Deposit Funds
+```clarity
+(contract-call? .ai-resource-manager deposit-funds-to-marketplace
+  u5000000)                          ;; deposit 5 STX
+```
+
+#### 2. Swap to Different AI Model
+```clarity
+(contract-call? .ai-resource-manager execute-model-swap
+  u2)                                ;; target-model-identifier
+```
+
+#### 3. Batch Model Swaps
+```clarity
+(contract-call? .ai-resource-manager execute-batch-model-swaps
+  (list u1 u2 u3))                   ;; list of model identifiers
+```
+
+#### 4. Withdraw Funds
+```clarity
+(contract-call? .ai-resource-manager withdraw-funds-from-marketplace
+  u1000000)                          ;; withdraw 1 STX
+```
+
+### Query Functions
+
+#### Check Model Details
+```clarity
+(contract-call? .ai-resource-manager get-ai-model-details u1)
+```
+
+#### Check User Balance
+```clarity
+(contract-call? .ai-resource-manager get-user-available-balance 'SP1234...)
+```
+
+#### Check Access Permissions
+```clarity
+(contract-call? .ai-resource-manager check-model-access-permission 
+  'SP1234... u1)
+```
+
+##  Security Features
+### Input Validation
+- **String Validation**: Model names (1-50 chars) and descriptions (1-200 chars)
+- **Amount Validation**: Minimum costs and positive amounts enforced
+- **ID Validation**: Model identifiers must exist and be valid
+- **Access Control**: Owner-only operations strictly enforced
+
+### Emergency Features
+- **Marketplace Suspension**: Admin can pause all operations
+- **Emergency Recovery**: Users can recover funds during suspension
+- **Revenue Withdrawal**: Platform can withdraw accumulated fees
+
+### Error Handling
+```clarity
+ERR-UNAUTHORIZED-ACCESS (u100)
+ERR-MODEL-NOT-FOUND (u101)
+ERR-INSUFFICIENT-FUNDS (u102)
+ERR-INVALID-AMOUNT (u103)
+ERR-MODEL-ALREADY-EXISTS (u104)
+ERR-IDENTICAL-MODEL-SWAP (u105)
+ERR-CONTRACT-SUSPENDED (u106)
+ERR-INVALID-MODEL-IDENTIFIER (u107)
+ERR-MODEL-INACTIVE-STATUS (u108)
+ERR-BATCH-LIMIT-EXCEEDED (u109)
+ERR-INSUFFICIENT-BALANCE-FOR-WITHDRAWAL (u110)
+ERR-MODEL-OWNER-ONLY (u111)
+ERR-FEE-PERCENTAGE-TOO-HIGH (u112)
+ERR-INVALID-INPUT-DATA (u113)
+```
+
+##  Fee Structure
+
+### Platform Fees
+- **Default Platform Fee**: 2.5% of transaction value
+- **Maximum Platform Fee**: 10% (configurable by admin)
+- **Revenue Split**: Remaining amount goes to model owner
+
+### Transaction Costs
+- **Minimum Model Cost**: 0.1 STX
+- **Gas Fees**: Standard Stacks network fees apply
+- **Batch Operations**: Same per-operation cost
+
+
+##  Development
+
+### Code Structure
+```
+contracts/
+├── AI-Resource-Manager.clar    # Main contract
+tests/
+├── ai-marketplace.test.ts      # Test suite
+settings/
+├── Devnet.toml                # Development configuration
+├── Testnet.toml               # Testnet configuration
+└── Mainnet.toml               # Mainnet configuration
+```
+
+##  Marketplace Statistics
+### Analytics Available
+- Total platform revenue
+- Total transactions processed
+- Number of active models
+- Model-specific usage statistics
+- User engagement metrics
+
+### Monitoring
+```clarity
+;; Get marketplace overview
+(contract-call? .ai-resource-manager get-marketplace-statistics)
+
+;; Get model analytics
+(contract-call? .ai-resource-manager get-model-analytics u1)
+```
+
+##  Emergency Procedures
+
+### Marketplace Suspension
+Admin can suspend marketplace in case of emergencies:
+```clarity
+(contract-call? .ai-resource-manager suspend-marketplace-operations)
+```
+
+### Fund Recovery
+Users can recover funds during suspension:
+```clarity
+(contract-call? .ai-resource-manager emergency-fund-recovery)
+```
+
+##  Roadmap
+
+### Phase 1 (Current)
+-  Basic marketplace functionality
+-  Model registration and swapping
+-  Fee distribution system
+-  Security validations
+
+### Phase 2 (Planned)
+-  Advanced analytics dashboard
+-  Model rating and review system
+-  Subscription-based access models
+-  Multi-token payment support
+
+### Phase 3 (Future)
+-  Cross-chain compatibility
+-  Governance token integration
+-  Automated model performance optimization
+-  Enterprise API access
